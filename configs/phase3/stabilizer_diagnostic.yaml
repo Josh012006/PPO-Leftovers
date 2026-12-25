@@ -1,0 +1,46 @@
+# Pre-registered diagnostic: is the fixed-D gain of the KL-anchored
+# effective-sample weighting more than what simple optimization stabilizers
+# give in the SAME fixed-D protocol? See scripts/run_stabilizer_diagnostic.py's
+# docstring for the question, the arms, the metrics and the decision rule.
+# Nothing here may be changed once the main run has started.
+
+# Phase 2 protocol, unchanged: one frozen window on D from pi_beta.
+lr: 0.0003
+epochs: 300
+minibatch_size: 256
+clip_eps: 0.55
+gae_lambda: 0.90
+entropy_coef: 0.0
+value_coef: 1.0
+max_grad_norm: 0.1
+
+# The method under test (exact count, KL-anchored): the configuration
+# carried forward by the README.
+beta: 0.9995
+kl_k: 0.10
+
+# Evaluation: NEW seed (Phase 2 selected everything on 999), same metric as
+# Phase 2 (weighted_success_rate = 0.25 overall + 0.25 covered + 0.50 held-out).
+eval_episodes: 500          # per tier
+eval_seed: 31415
+# Denser early (where the early-stopping arms act), sparser later.
+eval_epochs: [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250, 260, 270, 280, 290, 300]
+late_from_epoch: 225        # last 25% of the 300 epochs
+
+# Fresh re-evaluation of the best checkpoint (selection-bias free).
+reeval_episodes: 1000       # per tier
+reeval_seed: 777777
+
+# Arms that need their own run, and seeds. In fixed-D training the seed only
+# changes the order of the minibatches (D, pi_beta and the weights are fixed):
+# these seeds replicate the shuffling noise, not the choice of D or of the prior.
+arms: [none, kl_anchored, lr_anneal, shuffled_weights]
+seeds: [0, 1, 2, 3, 4, 5]
+
+# Arms derived EXACTLY from each seed's `none` run (identical training up to the
+# stopping epoch, then frozen): no extra run needed.
+kl_stop_targets: [0.1, 0.2]   # freeze once the policy's measured KL from pi_beta reaches it
+short_window_epochs: [25]     # the project's own realism target
+
+# Decision rule.
+equivalence_margin: 0.02     # on the primary metric; the Phase 2 gain was 0.016
