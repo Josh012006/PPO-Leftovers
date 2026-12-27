@@ -1,0 +1,53 @@
+# Pre-registered test of the weighting mechanism in the REALISTIC training loop.
+# See scripts/run_realistic_loop_test.py's docstring for the rationale, the two stages and the decision
+# rule. Nothing here may be changed after the confirmation stage starts, including after seeing partial
+# results. The development stage is exploratory: it may be inspected freely, and its only formal output is
+# the learning rate selected for each arm (selected_lr.json).
+
+# --- the loop (same for both stages) -------------------------------------------------------------------
+num_windows: 300
+episodes_per_window: 100
+epochs_per_window: 10        # high end of the usual 3-10 range: the most favourable realistic setting for a
+                             # method whose effect depends on reusing data (see the docstring)
+eval_every_windows: 10       # 31 evaluation points, window 0 included
+minibatch_size: 256
+hidden_sizes: [64, 64]
+
+# Default PPO hyperparameters (the profile tuned on the frozen-window protocol was shown not to transfer).
+hp:
+  clip_eps: 0.2
+  gae_lambda: 0.95
+  entropy_coef: 0.0
+  value_coef: 0.5
+  max_grad_norm: 0.5
+
+# --- the method (kl_anchored and shuffled_weights arms) ---------------------------------------------------
+bandwidth_state: 1.0e-6      # near-exact local count: reduces to the exact (state, action) count
+bandwidth_action: 1.0e-6
+kernel: gaussian
+beta: 0.9995
+kl_k: 0.10
+
+# --- metrics -----------------------------------------------------------------------------------------------
+late_window_fraction: 0.25   # primary metric: mean over the last 25% of evaluation points (plateau)
+eval_episodes: 500
+reeval_episodes: 2000        # best checkpoint re-evaluated on fresh episodes, different seed (secondary)
+
+# --- development stage: choose each arm's learning rate on its own, same budget for both arms -------------------
+dev:
+  seed_start: 2000           # fresh seeds: none of them was used by an earlier experiment (0-99)
+  n_seeds: 20
+  lrs: [0.0003, 0.001, 0.003]
+  eval_seed: 515151          # not used by any earlier experiment
+  reeval_seed: 818181
+  arms: [none, kl_anchored]
+
+# --- confirmation stage: pre-registered comparison on fresh seeds, fresh evaluation seed, new maze ---------------
+confirm:
+  seed_start: 3000
+  n_seeds: 100
+  eval_seed: 626262
+  reeval_seed: 828282
+  arms: [none, kl_anchored, shuffled_weights]   # shuffled_weights uses the learning rate selected for kl_anchored
+  equivalence_margin: 0.05
+  feasibility_min_median: 0.30                  # baseline-only pilot rule (see the docstring)

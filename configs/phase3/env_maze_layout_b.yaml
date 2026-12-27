@@ -1,0 +1,18 @@
+# Second maze instance, used ONLY by the confirmation stage of the realistic-loop test
+# (scripts/run_realistic_loop_test.py). Identical to configs/phase2/env_maze.yaml in every
+# parameter (size, slip, hazards, rewards, number of starts) except layout_seed: walls, hazards and the
+# 12 start states are different (verified: different hazard cells and different starts; the goal stays in
+# the same corner). Nothing was tuned on this layout, so a result here is not a result about the layout
+# the development stage and all earlier experiments used.
+width: 30
+height: 30
+slip_prob: 0.10
+extra_connection_prob: 0.08
+num_hazards: 4
+step_penalty: -0.03
+goal_reward: 1.0
+hazard_reward: -1.0
+max_steps: 200
+gamma: 0.99
+layout_seed: 7
+num_start_states: 12
