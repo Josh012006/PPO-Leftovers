@@ -1382,6 +1382,6 @@ with.**
 Testing the KL-anchored fix on a realistic multi-window training loop
 (short epoch windows, refreshed `pi_old`, not this phase's single
 stretched `E=300` window), and finding a way to extend it to continuous
-action spaces. Both are picked up in phase 3 -- see the top-level
-[README](../README.md#phase-3-realistic-training-and-continuous-actions)
+action spaces. Both are picked up in phase 3 -- see the
+[Phase 3 document](PHASE3_REALISTIC_TRAINING.md)
 for what each involves.
